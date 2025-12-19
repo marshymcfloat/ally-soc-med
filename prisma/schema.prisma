@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              String     @id @default(uuid())
+  email           String     @unique
+  hashed_password String
+  name            String?
+  image           String?
+  bio             String?
+  username        String     @unique
+  created_at      DateTime   @default(now())
+  updated_at      DateTime   @updatedAt
+  posts           Post[]
+  liked_posts     PostLike[]
+}
+
+model Post {
+  id         Int        @id @default(autoincrement())
+  images PostImage[]
+  title      String?
+  content    String?
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+  author_Id   String
+  author     User       @relation(fields: [author_Id], references: [id])
+  likes      PostLike[]
+}
+
+model PostLike {
+  id          Int    @id @default(autoincrement())
+  liked_by_id String
+  post_id     Int
+  liked_by    User   @relation(fields: [liked_by_id], references: [id])
+  post        Post   @relation(fields: [post_id], references: [id])
+}
+
+model PostImage {
+  id Int @id @default(autoincrement())
+
+  imageUrl String
+  post_Id  Int
+  post     Post   @relation(fields: [post_Id], references: [id])
+}
